@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Jiggy DUI Menu</title>
+  <style>
+    body { background: #1e1e1e; color: #eee; font-family: sans-serif; }
+    .tabs { display: flex; margin-bottom: 8px; }
+    .tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; border: 1px solid #444; }
+    .tab.active { background: #3498db; }
+    .content { padding: 10px; border: 1px solid #444; min-height: 300px; }
+    button { display: block; width: 100%; margin: 4px 0; padding: 8px; background: #444; color: white; border: none; cursor: pointer; }
+    button:hover { background: #555; }
+  </style>
+</head>
+<body>
+  <div class="tabs" id="tabs"></div>
+  <div class="content" id="menu-content"></div>
+
+  <script>
+    // Tabs and their options (from your fodo.txt layout)
+    const tabOptions = {
+      "Self": ["Godmode","Invisibility","No Ragdoll","Infinite Stamina","Tiny Ped","No Clip","Free Camera","Super Jump","Levitation","Super Strength","Super Punch","Throw From Vehicle","Force Third Person","Force Driveby","Anti-Headshot","Anti-Freeze","Anti-TP","Anti-Blackscreen","Crosshair"],
+      "Server": ["Kick Player","Ban Player","Give Item","Everyone Freeze","Clear Chat"],
+      "Teleport": ["To Waypoint","To Player","To Coords","Random Location","Safe Spot"],
+      "Weapon": ["Infinite Ammo","Explosive Ammo","One Shot Kill","Spawn Weapon","Clear Weapons"],
+      "Vehicle": ["Vehicle Godmode","Force Engine","Auto Repair","Freeze Vehicle","Vehicle Hop","Rainbow Vehicle","Drift Mode","Easy Handling","Instant Brakes","Unlimited Fuel"],
+      "Animations": ["Play Emote","Force Emote","Dance","Salute","Sit"],
+      "Triggers": ["Item Spawner","Money Spawner","Common Exploits","Event Payloads"],
+      "Settings": ["Unload Menu","Theme Change","Logger Toggle"],
+      "VIP": ["Item Spawner","Common Exploits","Exclusive Features"]
+    };
+
+    const tabsDiv = document.getElementById("tabs");
+    const contentDiv = document.getElementById("menu-content");
+
+    // Create tabs
+    Object.keys(tabOptions).forEach((tabName, idx) => {
+      const tab = document.createElement("div");
+      tab.className = "tab" + (idx === 0 ? " active" : "");
+      tab.textContent = tabName;
+      tab.dataset.tab = tabName;
+      tab.onclick = () => setActiveTab(tabName);
+      tabsDiv.appendChild(tab);
+    });
+
+    // Render tab content
+    function setActiveTab(tabName) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelector(`.tab[data-tab='${tabName}']`).classList.add("active");
+
+      contentDiv.innerHTML = "";
+      tabOptions[tabName].forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option;
+        btn.onclick = () => toggleOption(tabName, option);
+        contentDiv.appendChild(btn);
+      });
+    }
+
+    // Send option toggle to Lua
+    function toggleOption(tab, option) {
+      fetch(`https://nui-event/onOptionToggle`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tab, option, enabled: true })
+      });
+    }
+
+    // Init first tab
+    setActiveTab(Object.keys(tabOptions)[0]);
+  </script>
+</body>
+</html>
